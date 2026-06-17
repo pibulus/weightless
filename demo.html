@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weightless 🪶 Gold Standard Audio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #FAF9F6;
@@ -12,13 +15,18 @@
             --secondary: #4ECDC4;
             --accent: #FFD700;
             --border: #000000;
-            --radius: 12px;
-            --shadow: 4px 4px 0px #000000;
-            --font: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            --radius: 16px;
+            --shadow: 6px 6px 0px #000000;
+            --font: 'Space Grotesk', system-ui, sans-serif;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 182, 193, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(78, 205, 196, 0.15) 0px, transparent 50%);
             color: var(--text);
             font-family: var(--font);
             display: flex;
@@ -28,60 +36,174 @@
             min-height: 100vh;
             padding: 2rem;
             line-height: 1.4;
+            overflow-x: hidden;
         }
-        header { text-align: center; margin-bottom: 3rem; }
-        h1 {
-            font-size: 4rem;
-            font-weight: 900;
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.04em;
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .mascot {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid black;
+            border-radius: 24px;
+            margin: 0 auto 1.5rem;
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
+            box-shadow: 4px 4px 0px black;
+            animation: float 3s ease-in-out infinite;
         }
-        .subtitle { font-size: 1.25rem; opacity: 0.7; font-weight: 500; }
+
+        .mascot::before, .mascot::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: black;
+            border-radius: 50%;
+            margin: 0 8px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: clamp(3rem, 10vw, 5rem);
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.05em;
+            line-height: 0.9;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.8;
+            font-weight: 500;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
         .grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            max-width: 500px;
+            gap: 2rem;
+            max-width: 600px;
             width: 100%;
         }
+
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
         button {
             background: white;
-            border: 2px solid var(--border);
-            padding: 2rem 1.5rem;
-            font-size: 1.5rem;
-            font-weight: 700;
+            border: 3px solid var(--border);
+            padding: 2.5rem 1.5rem;
+            font-size: 1.75rem;
+            font-weight: 800;
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             cursor: pointer;
-            transition: all 0.1s ease;
+            transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             font-family: inherit;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
             user-select: none;
+            position: relative;
         }
-        button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #000000; }
-        button:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px #000000; }
+
+        button:hover {
+            transform: translate(-4px, -4px) rotate(-1deg);
+            box-shadow: 10px 10px 0px #000000;
+        }
+
+        button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #000000;
+        }
+
         button.primary { background-color: var(--primary); }
         button.secondary { background-color: var(--secondary); }
         button.accent { background-color: var(--accent); }
-        .btn-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.6; }
-        footer { margin-top: 4rem; text-align: center; font-size: 0.875rem; opacity: 0.5; }
-        .stats { margin-top: 2rem; padding: 1rem; background: #eee; border-radius: 8px; font-family: monospace; font-size: 0.75rem; border: 1px solid #ddd; }
-        #canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+
+        .btn-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            opacity: 0.7;
+            font-weight: 700;
+        }
+
+        .usage {
+            margin-top: 5rem;
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border: 3px solid black;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 4px 4px 0px black;
+        }
+
+        pre {
+            background: #f0f0f0;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            border: 1px solid #ddd;
+        }
+
+        footer {
+            margin-top: 4rem;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            opacity: 0.6;
+        }
+
+        .stats {
+            margin-top: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: black;
+            color: white;
+            border-radius: 100px;
+            font-family: monospace;
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
     </style>
 </head>
 <body>
     <canvas id="canvas"></canvas>
+
     <header>
+        <div class="mascot"></div>
         <h1>Weightless 🪶</h1>
-        <p class="subtitle">0kb assets. 100% Soul. Procedural Audio Engine.</p>
+        <p class="subtitle">Procedural audio for humans. 0kb assets. 100% Soul.</p>
     </header>
+
     <main class="grid">
         <button class="primary" id="btn-select">
             <span>Tap</span>
@@ -100,58 +222,99 @@
             <span class="btn-label">Error</span>
         </button>
     </main>
+
+    <section class="usage">
+        <strong>Quick Start</strong>
+        <pre><code>import { Weightless } from './Weightless.js';
+
+const sounds = new Weightless();
+sounds.select(); // Lush & Weightless</code></pre>
+    </section>
+
     <div class="stats">
-        Weightless v1.0.0 | Payload: ~5kb | Assets: 0.0kb
+        Weightless v1.0.0 — ZERO ASSETS
     </div>
+
     <footer>
-        <p>Built for the SoftStack ecosystem.</p>
-        <p>&copy; 2024 pibulus — "The internet is too quiet."</p>
+        <p>Built by pibulus — "The internet is too quiet."</p>
     </footer>
+
     <script type="module">
         import { Weightless } from './src/Weightless.js';
+        
         const sounds = new Weightless();
-        document.getElementById('btn-select').onclick = () => { sounds.select({force:true}); spawnParticle(); };
-        document.getElementById('btn-success').onclick = () => { sounds.success({force:true}); spawnParticle(); };
+
+        const spawn = () => spawnParticle();
+
+        document.getElementById('btn-select').onclick = () => { sounds.select({force:true}); spawn(); };
+        document.getElementById('btn-success').onclick = () => { sounds.success({force:true}); spawn(); };
         document.getElementById('btn-sparkle').onclick = () => { 
+            const note = sounds.getSparkleNote();
             sounds.play('select', { force: true }); 
-            spawnParticle(); 
+            spawn(); 
         };
-        document.getElementById('btn-error').onclick = () => { sounds.error({force:true}); spawnParticle(); };
+        document.getElementById('btn-error').onclick = () => { sounds.error({force:true}); spawn(); };
+
+        // Subtle Reactive Particle System
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
         window.addEventListener('resize', resize);
         resize();
+
         class Particle {
             constructor() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.size = Math.random() * 2 + 1;
-                this.alpha = Math.random() * 0.3;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.size = Math.random() * 3 + 1;
+                this.alpha = Math.random() * 0.2;
             }
             update() {
-                this.x += this.vx; this.y += this.vy;
-                if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
-                if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+                
+                // Friction
+                this.vx *= 0.99;
+                this.vy *= 0.99;
             }
             draw() {
-                ctx.fillStyle = "rgba(0, 0, 0, " + this.alpha + ")";
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = \`rgba(0, 0, 0, \${this.alpha})\`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
             }
         }
-        for(let i=0; i<40; i++) particles.push(new Particle());
+
+        for(let i=0; i<50; i++) particles.push(new Particle());
+
         function spawnParticle() {
             particles.forEach(p => {
-                p.vx += (Math.random() - 0.5) * 2; p.vy += (Math.random() - 0.5) * 2;
-                setTimeout(() => { p.vx *= 0.2; p.vy *= 0.2; }, 300);
+                const angle = Math.random() * Math.PI * 2;
+                const force = Math.random() * 4;
+                p.vx += Math.cos(angle) * force;
+                p.vy += Math.sin(angle) * force;
+                p.alpha = 0.5;
+                setTimeout(() => p.alpha = Math.random() * 0.2, 500);
             });
         }
+
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => { p.update(); p.draw(); });
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
             requestAnimationFrame(animate);
         }
         animate();
