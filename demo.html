@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weightless 🪶 Gold Standard Audio</title>
+    <style>
+        :root {
+            --bg: #FAF9F6;
+            --text: #1A1A1A;
+            --primary: #FFB6C1;
+            --secondary: #4ECDC4;
+            --accent: #FFD700;
+            --border: #000000;
+            --radius: 12px;
+            --shadow: 4px 4px 0px #000000;
+            --font: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.4;
+        }
+        header { text-align: center; margin-bottom: 3rem; }
+        h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.04em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .subtitle { font-size: 1.25rem; opacity: 0.7; font-weight: 500; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+        }
+        button {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 2rem 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            user-select: none;
+        }
+        button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #000000; }
+        button:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px #000000; }
+        button.primary { background-color: var(--primary); }
+        button.secondary { background-color: var(--secondary); }
+        button.accent { background-color: var(--accent); }
+        .btn-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.6; }
+        footer { margin-top: 4rem; text-align: center; font-size: 0.875rem; opacity: 0.5; }
+        .stats { margin-top: 2rem; padding: 1rem; background: #eee; border-radius: 8px; font-family: monospace; font-size: 0.75rem; border: 1px solid #ddd; }
+        #canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <header>
+        <h1>Weightless 🪶</h1>
+        <p class="subtitle">0kb assets. 100% Soul. Procedural Audio Engine.</p>
+    </header>
+    <main class="grid">
+        <button class="primary" id="btn-select">
+            <span>Tap</span>
+            <span class="btn-label">Select</span>
+        </button>
+        <button class="secondary" id="btn-success">
+            <span>Bloom</span>
+            <span class="btn-label">Success</span>
+        </button>
+        <button class="accent" id="btn-sparkle">
+            <span>Sparkle</span>
+            <span class="btn-label">Melody</span>
+        </button>
+        <button class="mono" id="btn-error">
+            <span>Knock</span>
+            <span class="btn-label">Error</span>
+        </button>
+    </main>
+    <div class="stats">
+        Weightless v1.0.0 | Payload: ~5kb | Assets: 0.0kb
+    </div>
+    <footer>
+        <p>Built for the SoftStack ecosystem.</p>
+        <p>&copy; 2024 pibulus — "The internet is too quiet."</p>
+    </footer>
+    <script type="module">
+        import { Weightless } from './src/Weightless.js';
+        const sounds = new Weightless();
+        document.getElementById('btn-select').onclick = () => { sounds.select({force:true}); spawnParticle(); };
+        document.getElementById('btn-success').onclick = () => { sounds.success({force:true}); spawnParticle(); };
+        document.getElementById('btn-sparkle').onclick = () => { 
+            sounds.play('select', { force: true }); 
+            spawnParticle(); 
+        };
+        document.getElementById('btn-error').onclick = () => { sounds.error({force:true}); spawnParticle(); };
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.alpha = Math.random() * 0.3;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = "rgba(0, 0, 0, " + this.alpha + ")";
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        for(let i=0; i<40; i++) particles.push(new Particle());
+        function spawnParticle() {
+            particles.forEach(p => {
+                p.vx += (Math.random() - 0.5) * 2; p.vy += (Math.random() - 0.5) * 2;
+                setTimeout(() => { p.vx *= 0.2; p.vy *= 0.2; }, 300);
+            });
+        }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

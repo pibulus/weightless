@@ -1,0 +1,17 @@
+{
+  "name": "@softstack/weightless",
+  "version": "1.0.0",
+  "description": "The Gold Standard of Procedural Audio for Web Interfaces.",
+  "main": "src/Weightless.js",
+  "type": "module",
+  "author": "pibulus",
+  "license": "MIT",
+  "keywords": [
+    "audio",
+    "web-audio-api",
+    "procedural-audio",
+    "sound-effects",
+    "ux",
+    "0kb"
+  ]
+}
