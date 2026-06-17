@@ -3,10 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weightless 🪶 Gold Standard Audio</title>
+    <title>Weightless 🪶 Gold Standard Procedural Audio</title>
+    
+    <!-- SEO & Meta -->
+    <meta name="description" content="0kb assets. 100% Soul. A high-fidelity procedural synth engine for modern web interfaces.">
+    <meta name="keywords" content="web audio, synthesis, sound effects, procedural audio, javascript, ux, softstack">
+    <meta property="og:title" content="Weightless 🪶 Procedural Audio Engine">
+    <meta property="og:description" content="The gold standard for organic UI sound feedback. Zero files, infinite soul.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    
     <style>
         :root {
             --bg: #FAF9F6;
@@ -15,9 +25,10 @@
             --secondary: #4ECDC4;
             --accent: #FFD700;
             --border: #000000;
-            --radius: 16px;
-            --shadow: 6px 6px 0px #000000;
+            --radius: 20px;
+            --shadow: 8px 8px 0px #000000;
             --font: 'Space Grotesk', system-ui, sans-serif;
+            --theme-color: var(--primary);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,14 +36,13 @@
         body {
             background-color: var(--bg);
             background-image: 
-                radial-gradient(at 0% 0%, rgba(255, 182, 193, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(78, 205, 196, 0.15) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(255, 182, 193, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(78, 205, 196, 0.1) 0px, transparent 50%);
             color: var(--text);
             font-family: var(--font);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             min-height: 100vh;
             padding: 2rem;
             line-height: 1.4;
@@ -41,73 +51,102 @@
 
         header {
             text-align: center;
-            margin-bottom: 4rem;
+            margin: 4rem 0;
             position: relative;
         }
 
         .mascot {
-            width: 80px;
-            height: 80px;
+            width: 100px;
+            height: 100px;
             background: white;
-            border: 3px solid black;
-            border-radius: 24px;
-            margin: 0 auto 1.5rem;
+            border: 4px solid black;
+            border-radius: 30px;
+            margin: 0 auto 2rem;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 4px 4px 0px black;
-            animation: float 3s ease-in-out infinite;
+            box-shadow: 6px 6px 0px black;
+            animation: float 4s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.2s;
         }
-
+        .mascot:hover { transform: scale(1.1) rotate(5deg); }
         .mascot::before, .mascot::after {
             content: '';
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
             background: black;
             border-radius: 50%;
-            margin: 0 8px;
+            margin: 0 10px;
         }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
         }
 
         h1 {
-            font-size: clamp(3rem, 10vw, 5rem);
+            font-size: clamp(3.5rem, 12vw, 6rem);
             font-weight: 900;
             margin-bottom: 0.5rem;
-            letter-spacing: -0.05em;
-            line-height: 0.9;
+            letter-spacing: -0.06em;
+            line-height: 0.85;
         }
 
         .subtitle {
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             opacity: 0.8;
-            font-weight: 500;
-            max-width: 400px;
-            margin: 0 auto;
+            font-weight: 600;
+            max-width: 500px;
+            margin: 1rem auto;
+        }
+
+        /* Control Panel */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            background: white;
+            padding: 0.75rem;
+            border-radius: 100px;
+            border: 3px solid black;
+            box-shadow: 4px 4px 0px black;
+        }
+        .theme-btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 100px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .theme-btn.active {
+            background: var(--theme-color);
+            box-shadow: inset 2px 2px 0px rgba(0,0,0,0.1);
         }
 
         .grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 2rem;
-            max-width: 600px;
+            max-width: 650px;
             width: 100%;
+            margin-bottom: 4rem;
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 550px) {
             .grid { grid-template-columns: 1fr; }
         }
 
-        button {
+        button.sound-trigger {
             background: white;
-            border: 3px solid var(--border);
-            padding: 2.5rem 1.5rem;
-            font-size: 1.75rem;
-            font-weight: 800;
+            border: 4px solid var(--border);
+            padding: 3rem 1.5rem;
+            font-size: 2rem;
+            font-weight: 900;
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             cursor: pointer;
@@ -121,67 +160,85 @@
             position: relative;
         }
 
-        button:hover {
-            transform: translate(-4px, -4px) rotate(-1deg);
-            box-shadow: 10px 10px 0px #000000;
+        button.sound-trigger:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0px #000000;
         }
 
-        button:active {
-            transform: translate(4px, 4px);
+        button.sound-trigger:active {
+            transform: translate(6px, 6px);
             box-shadow: 0px 0px 0px #000000;
         }
 
         button.primary { background-color: var(--primary); }
         button.secondary { background-color: var(--secondary); }
         button.accent { background-color: var(--accent); }
+        button.mono { background-color: #E0E0E0; }
 
         .btn-label {
             font-size: 0.875rem;
             text-transform: uppercase;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.2em;
             opacity: 0.7;
-            font-weight: 700;
+            font-weight: 800;
         }
 
-        .usage {
-            margin-top: 5rem;
-            max-width: 500px;
+        /* Implementation Section */
+        .card {
+            margin-top: 2rem;
+            max-width: 650px;
             width: 100%;
             background: white;
-            border: 3px solid black;
+            border: 4px solid black;
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: 8px 8px 0px black;
+        }
+        h2 { font-size: 2rem; font-weight: 900; margin-bottom: 1rem; letter-spacing: -0.02em; }
+        
+        .code-wrap { position: relative; margin: 1.5rem 0; }
+        pre {
+            background: #1A1A1A;
+            color: #4ECDC4;
             padding: 1.5rem;
             border-radius: 12px;
-            box-shadow: 4px 4px 0px black;
-        }
-
-        pre {
-            background: #f0f0f0;
-            padding: 1rem;
-            border-radius: 8px;
             overflow-x: auto;
-            font-family: monospace;
-            font-size: 0.875rem;
-            margin-top: 1rem;
-            border: 1px solid #ddd;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            border: 2px solid black;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4ECDC4;
+            border: 2px solid black;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
         }
 
         footer {
-            margin-top: 4rem;
+            margin: 6rem 0 4rem;
             text-align: center;
-            font-size: 1rem;
-            font-weight: 500;
-            opacity: 0.6;
+            font-size: 1.1rem;
+            font-weight: 600;
+            opacity: 0.7;
         }
 
-        .stats {
-            margin-top: 2rem;
-            padding: 0.75rem 1.5rem;
+        .stats-badge {
             background: black;
             color: white;
+            padding: 0.5rem 1.5rem;
             border-radius: 100px;
-            font-family: monospace;
-            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
             font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
         }
 
         #canvas {
@@ -193,69 +250,166 @@
             pointer-events: none;
             z-index: -1;
         }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            background: black;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            font-weight: 700;
+            transform: translateY(100px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+        .toast.show { transform: translateY(0); }
     </style>
 </head>
 <body>
     <canvas id="canvas"></canvas>
+    <div id="toast" class="toast">Copied to clipboard! 📋</div>
 
     <header>
-        <div class="mascot"></div>
+        <div class="mascot" id="mascot" title="Click me for a surprise!"></div>
         <h1>Weightless 🪶</h1>
-        <p class="subtitle">Procedural audio for humans. 0kb assets. 100% Soul.</p>
+        <p class="subtitle">Organic audio feedback. Zero assets. Infinite soul.</p>
     </header>
 
+    <div class="controls">
+        <button class="theme-btn active" data-theme="ziplist" style="--theme-color: var(--primary)">Ziplist Lush</button>
+        <button class="theme-btn" data-theme="stargram" style="--theme-color: var(--secondary)">Star Sparkle</button>
+        <button class="theme-btn" data-theme="midnight" style="--theme-color: var(--accent)">Midnight Mono</button>
+    </div>
+
     <main class="grid">
-        <button class="primary" id="btn-select">
+        <button class="sound-trigger primary" id="btn-select">
             <span>Tap</span>
             <span class="btn-label">Select</span>
         </button>
-        <button class="secondary" id="btn-success">
+        <button class="sound-trigger secondary" id="btn-success">
             <span>Bloom</span>
             <span class="btn-label">Success</span>
         </button>
-        <button class="accent" id="btn-sparkle">
-            <span>Sparkle</span>
+        <button class="sound-trigger accent" id="btn-melody">
+            <span>Sequence</span>
             <span class="btn-label">Melody</span>
         </button>
-        <button class="mono" id="btn-error">
+        <button class="sound-trigger mono" id="btn-error">
             <span>Knock</span>
             <span class="btn-label">Error</span>
         </button>
     </main>
 
-    <section class="usage">
-        <strong>Quick Start</strong>
-        <pre><code>import { Weightless } from './Weightless.js';
-
-const sounds = new Weightless();
-sounds.select(); // Lush & Weightless</code></pre>
-    </section>
-
-    <div class="stats">
-        Weightless v1.0.0 — ZERO ASSETS
+    <div class="stats-badge">
+        <span>🪶 v1.0.0</span>
+        <span>|</span>
+        <span>0.0kb Assets</span>
     </div>
 
+    <section class="card">
+        <h2>Implement</h2>
+        <p>Drop the <code>Weightless.js</code> file into your repo and you're done. No assets to host, no latency to manage.</p>
+        
+        <div class="code-wrap">
+            <button class="copy-btn" id="copy-btn">Copy</button>
+            <pre><code id="code-snippet">import { Weightless } from './Weightless.js';
+
+const sounds = new Weightless();
+
+// Trigger organic feedback
+sounds.select(); // Tap
+sounds.success(); // Bloom
+sounds.error(); // Knock</code></pre>
+        </div>
+    </section>
+
     <footer>
-        <p>Built by pibulus — "The internet is too quiet."</p>
+        <p>Built by pibulus — Part of the SoftStack Ecosystem.</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.5;">"The internet is too quiet."</p>
     </footer>
 
     <script type="module">
         import { Weightless } from './src/Weightless.js';
         
         const sounds = new Weightless();
+        window.sounds = sounds;
 
-        const spawn = () => spawnParticle();
-
-        document.getElementById('btn-select').onclick = () => { sounds.select({force:true}); spawn(); };
-        document.getElementById('btn-success').onclick = () => { sounds.success({force:true}); spawn(); };
-        document.getElementById('btn-sparkle').onclick = () => { 
-            const note = sounds.getSparkleNote();
-            sounds.play('select', { force: true }); 
-            spawn(); 
+        // Theme Data
+        const themes = {
+            ziplist: { primary: '#FFB6C1', secondary: '#4ECDC4', accent: '#FFD700' },
+            stargram: { primary: '#DDA0DD', secondary: '#87CEEB', accent: '#39FF14' },
+            midnight: { primary: '#FF6B6B', secondary: '#7F7053', accent: '#C0C0A0' }
         };
-        document.getElementById('btn-error').onclick = () => { sounds.error({force:true}); spawn(); };
 
-        // Subtle Reactive Particle System
+        // UI Helpers
+        const spawn = () => spawnParticles();
+        const showToast = () => {
+            const t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        };
+
+        // Sound Interaction Logic
+        const trigger = (cue) => {
+            if (cue === 'melody') {
+                const melody = [
+                    sounds.getSparkleNote(0),
+                    sounds.getSparkleNote(2),
+                    sounds.getSparkleNote(4),
+                    sounds.getSparkleNote(7)
+                ];
+                sounds.sequence(melody, 0.12);
+            } else {
+                sounds[cue]({force:true});
+            }
+            spawn();
+        };
+
+        // Wire up buttons
+        document.getElementById('btn-select').onclick = () => trigger('select');
+        document.getElementById('btn-success').onclick = () => trigger('success');
+        document.getElementById('btn-melody').onclick = () => trigger('melody');
+        document.getElementById('btn-error').onclick = () => trigger('error');
+        document.getElementById('mascot').onclick = () => {
+            trigger('melody');
+            document.getElementById('mascot').style.transform = 'scale(1.3) rotate(20deg)';
+            setTimeout(() => document.getElementById('mascot').style.transform = '', 300);
+        };
+
+        // Hover Sounds (Subtle)
+        document.querySelectorAll('button').forEach(btn => {
+            btn.onmouseenter = () => {
+                sounds.play('select', { gain: 0.005, frequency: 800 });
+            };
+        });
+
+        // Theme Switcher
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.onclick = () => {
+                const theme = btn.dataset.theme;
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const colors = themes[theme];
+                document.documentElement.style.setProperty('--primary', colors.primary);
+                document.documentElement.style.setProperty('--secondary', colors.secondary);
+                document.documentElement.style.setProperty('--accent', colors.accent);
+                document.documentElement.style.setProperty('--theme-color', colors[btn.classList.contains('primary') ? 'primary' : (btn.classList.contains('secondary') ? 'secondary' : 'accent')]);
+                
+                sounds.success({force: true});
+                spawn();
+            };
+        });
+
+        // Copy Code
+        document.getElementById('copy-btn').onclick = () => {
+            navigator.clipboard.writeText(document.getElementById('code-snippet').innerText);
+            showToast();
+            sounds.play('select', { frequency: 1200 });
+        };
+
+        // --- Reactive Canvas Particle System ---
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -271,50 +425,42 @@ sounds.select(); // Lush & Weightless</code></pre>
             constructor() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.4;
-                this.vy = (Math.random() - 0.5) * 0.4;
-                this.size = Math.random() * 3 + 1;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.size = Math.random() * 4 + 1;
                 this.alpha = Math.random() * 0.2;
+                this.color = '#000000';
             }
             update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                if (this.x < 0) this.x = canvas.width;
-                if (this.x > canvas.width) this.x = 0;
-                if (this.y < 0) this.y = canvas.height;
-                if (this.y > canvas.height) this.y = 0;
-                
-                // Friction
-                this.vx *= 0.99;
-                this.vy *= 0.99;
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
+                this.vx *= 0.98; this.vy *= 0.98;
             }
             draw() {
-                ctx.fillStyle = \`rgba(0, 0, 0, \${this.alpha})\`;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1.0;
             }
         }
 
-        for(let i=0; i<50; i++) particles.push(new Particle());
+        for(let i=0; i<60; i++) particles.push(new Particle());
 
-        function spawnParticle() {
+        function spawnParticles() {
             particles.forEach(p => {
                 const angle = Math.random() * Math.PI * 2;
-                const force = Math.random() * 4;
+                const force = Math.random() * 6;
                 p.vx += Math.cos(angle) * force;
                 p.vy += Math.sin(angle) * force;
-                p.alpha = 0.5;
-                setTimeout(() => p.alpha = Math.random() * 0.2, 500);
+                p.alpha = 0.6;
+                setTimeout(() => p.alpha = Math.random() * 0.2, 600);
             });
         }
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
+            particles.forEach(p => { p.update(); p.draw(); });
             requestAnimationFrame(animate);
         }
         animate();

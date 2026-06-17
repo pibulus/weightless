@@ -4,23 +4,16 @@
  * 0kb assets. 100% Soul.
  * 
  * Modular, independent, and organic. 
- * Combines Ziplist's "Lush" synth engine with Stargram's "Sparkle" harmony.
  */
 
 const MASTER_LEVEL = 0.65;
 const MIN_GAIN = 0.0001;
-
-// The "Sparkle Scale" (Harmonic Major/Pentatonic blend)
-const SPARKLE_SCALE = [
-  392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51,
-];
 
 // Utility: Convert cents to frequency ratio
 const centsToRatio = (cents) => Math.pow(2, cents / 1200);
 
 /**
  * Default Voice Presets
- * These define the "timbre" of the sounds.
  */
 export const WEIGHTLESS_VOICES = {
   tap: {
@@ -57,13 +50,11 @@ export const WEIGHTLESS_VOICES = {
 
 /**
  * Default Sound Cues
- * These define the "sequences" or "gestures".
  */
 export const WEIGHTLESS_CUES = {
   select: {
     cooldownMs: 45,
     detuneCents: 7,
-    gainJitter: 0.1,
     variants: [
       [{ frequency: 620, duration: 0.046, gain: 0.022, voice: "tap" }],
       [{ frequency: 700, duration: 0.04, gain: 0.019, voice: "bloom" }],
@@ -100,9 +91,11 @@ export class Weightless {
     this.randomness = options.randomness ?? 1.0;
     this.cues = { ...WEIGHTLESS_CUES, ...options.cues };
     this.voices = { ...WEIGHTLESS_VOICES, ...options.voices };
+    this.scale = options.scale || [
+      392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51,
+    ];
     this.lastPlayed = new Map();
 
-    // The Magic Proxy API
     return new Proxy(this, {
       get: (target, prop) => {
         if (prop in target) return target[prop];
@@ -167,11 +160,11 @@ export class Weightless {
     }
 
     this.lastPlayed.set(cueName, now);
-    this._executePlay(cue);
+    this._executePlay(cue, options);
     return true;
   }
 
-  async _executePlay(cue) {
+  async _executePlay(cue, options = {}) {
     const context = await this.getContext();
     if (!context) return;
 
@@ -180,26 +173,24 @@ export class Weightless {
     const variant = variants[Math.floor(Math.random() * variants.length)] || variants[0];
     if (!variant) return;
 
-    variant.forEach((note) => this.scheduleTone(context, cue, note, masterNode));
+    variant.forEach((note) => this.scheduleTone(context, cue, note, masterNode, options));
   }
 
-  scheduleTone(context, cue, note, masterNode) {
+  scheduleTone(context, cue, note, masterNode, options = {}) {
     const voice = this.voices[note.voice] || this.voices.tap;
-    const startAt = context.currentTime + (note.offset || 0) + this.randomBetween(-0.005, 0.005);
+    const delay = (note.offset || 0) + (options.delay || 0) + this.randomBetween(-0.005, 0.005);
+    const startAt = context.currentTime + delay;
     const duration = note.duration || 0.05;
     
-    // Add detune jitter based on cue settings
     const detuneRatio = centsToRatio(this.randomBetween(-(cue.detuneCents || 0), (cue.detuneCents || 0)));
-    const frequency = (note.frequency || 440) * detuneRatio;
-    const gainValue = (note.gain || 0.02) * this.randomBetween(0.9, 1.1);
+    const frequency = (options.frequency || note.frequency || 440) * detuneRatio;
+    const gainValue = (options.gain || note.gain || 0.02) * this.randomBetween(0.9, 1.1);
 
     const noteGain = context.createGain();
     const panner = context.createStereoPanner ? context.createStereoPanner() : null;
     
-    // Final Output Chain for this note
     let lastNode = noteGain;
 
-    // Optional Lowpass filter for voice warmth
     if (voice.lowpass) {
       const filter = context.createBiquadFilter();
       filter.type = "lowpass";
@@ -217,7 +208,6 @@ export class Weightless {
 
     lastNode.connect(masterNode);
 
-    // ADSR (Simple Attack/Release)
     noteGain.gain.setValueAtTime(MIN_GAIN, startAt);
     noteGain.gain.exponentialRampToValueAtTime(gainValue, startAt + (voice.attack || 0.005));
     noteGain.gain.exponentialRampToValueAtTime(MIN_GAIN, startAt + duration);
@@ -248,18 +238,28 @@ export class Weightless {
       };
     });
 
-    // Cleanup chain (prevent memory leaks)
     setTimeout(() => {
       noteGain.disconnect();
-      // Note: Panner and Filter don't have disconnect methods on all old browsers, 
-      // but in modern ones they do. Adding safety.
       try { lastNode.disconnect(); } catch(e) {}
-    }, (duration + 0.2) * 1000);
+    }, (delay + duration + 0.2) * 1000);
   }
 
   getSparkleNote(offset = 0) {
-    const index = Math.floor(Math.random() * SPARKLE_SCALE.length);
-    return SPARKLE_SCALE[(index + offset + SPARKLE_SCALE.length) % SPARKLE_SCALE.length];
+    const index = Math.floor(Math.random() * this.scale.length);
+    return this.scale[(index + offset + this.scale.length) % this.scale.length];
+  }
+
+  /**
+   * Sequence a melody
+   */
+  async sequence(notes, interval = 0.15) {
+    const context = await this.getContext();
+    if (!context) return;
+    
+    notes.forEach((note, i) => {
+      const freq = typeof note === 'number' ? note : note.frequency;
+      this.play('select', { frequency: freq, delay: i * interval, force: true });
+    });
   }
 
   setEnabled(enabled) {
@@ -276,9 +276,6 @@ export class Weightless {
     }
   }
 
-  /**
-   * Stop everything (Panic button)
-   */
   panic() {
     if (this.context) {
       this.context.close().catch(() => {});
