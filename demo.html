@@ -25,7 +25,7 @@
             --secondary: #4ECDC4;
             --accent: #FFD700;
             --border: #000000;
-            --radius: 20px;
+            --radius: 24px;
             --shadow: 8px 8px 0px #000000;
             --font: 'Space Grotesk', system-ui, sans-serif;
             --theme-color: var(--primary);
@@ -36,8 +36,8 @@
         body {
             background-color: var(--bg);
             background-image: 
-                radial-gradient(at 0% 0%, rgba(255, 182, 193, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(78, 205, 196, 0.1) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(255, 182, 193, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(78, 205, 196, 0.12) 0px, transparent 50%);
             color: var(--text);
             font-family: var(--font);
             display: flex;
@@ -60,7 +60,7 @@
             height: 100px;
             background: white;
             border: 4px solid black;
-            border-radius: 30px;
+            border-radius: 32px;
             margin: 0 auto 2rem;
             position: relative;
             display: flex;
@@ -83,15 +83,15 @@
 
         @keyframes float {
             0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-15px) rotate(2deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
         }
 
         h1 {
-            font-size: clamp(3.5rem, 12vw, 6rem);
+            font-size: clamp(3.5rem, 12vw, 6.5rem);
             font-weight: 900;
             margin-bottom: 0.5rem;
-            letter-spacing: -0.06em;
-            line-height: 0.85;
+            letter-spacing: -0.07em;
+            line-height: 0.8;
         }
 
         .subtitle {
@@ -99,33 +99,39 @@
             opacity: 0.8;
             font-weight: 600;
             max-width: 500px;
-            margin: 1rem auto;
+            margin: 1.5rem auto;
         }
 
         /* Control Panel */
         .controls {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 1rem;
-            margin-bottom: 3rem;
+            margin-bottom: 4rem;
             background: white;
-            padding: 0.75rem;
+            padding: 0.8rem;
             border-radius: 100px;
-            border: 3px solid black;
-            box-shadow: 4px 4px 0px black;
+            border: 4px solid black;
+            box-shadow: 6px 6px 0px black;
         }
         .theme-btn {
-            padding: 0.5rem 1.5rem;
+            padding: 0.6rem 1.6rem;
             border-radius: 100px;
             border: none;
             background: transparent;
             font-family: inherit;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
         }
         .theme-btn.active {
             background: var(--theme-color);
-            box-shadow: inset 2px 2px 0px rgba(0,0,0,0.1);
+            transform: scale(1.05);
+            box-shadow: inset 3px 3px 0px rgba(0,0,0,0.1);
         }
 
         .grid {
@@ -134,18 +140,19 @@
             gap: 2rem;
             max-width: 650px;
             width: 100%;
-            margin-bottom: 4rem;
+            margin-bottom: 5rem;
         }
 
         @media (max-width: 550px) {
             .grid { grid-template-columns: 1fr; }
+            .controls { border-radius: 20px; }
         }
 
         button.sound-trigger {
             background: white;
             border: 4px solid var(--border);
-            padding: 3rem 1.5rem;
-            font-size: 2rem;
+            padding: 3.5rem 1.5rem;
+            font-size: 2.2rem;
             font-weight: 900;
             border-radius: var(--radius);
             box-shadow: var(--shadow);
@@ -155,18 +162,18 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.75rem;
+            gap: 1rem;
             user-select: none;
             position: relative;
         }
 
         button.sound-trigger:hover {
-            transform: translate(-4px, -4px);
-            box-shadow: 12px 12px 0px #000000;
+            transform: translate(-6px, -6px);
+            box-shadow: 14px 14px 0px #000000;
         }
 
         button.sound-trigger:active {
-            transform: translate(6px, 6px);
+            transform: translate(8px, 8px);
             box-shadow: 0px 0px 0px #000000;
         }
 
@@ -176,10 +183,10 @@
         button.mono { background-color: #E0E0E0; }
 
         .btn-label {
-            font-size: 0.875rem;
+            font-size: 0.9rem;
             text-transform: uppercase;
-            letter-spacing: 0.2em;
-            opacity: 0.7;
+            letter-spacing: 0.25em;
+            opacity: 0.8;
             font-weight: 800;
         }
 
@@ -190,55 +197,58 @@
             width: 100%;
             background: white;
             border: 4px solid black;
-            padding: 2rem;
+            padding: 2.5rem;
             border-radius: var(--radius);
-            box-shadow: 8px 8px 0px black;
+            box-shadow: 10px 10px 0px black;
         }
-        h2 { font-size: 2rem; font-weight: 900; margin-bottom: 1rem; letter-spacing: -0.02em; }
+        h2 { font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; letter-spacing: -0.04em; }
         
-        .code-wrap { position: relative; margin: 1.5rem 0; }
+        .code-wrap { position: relative; margin: 2rem 0; }
         pre {
             background: #1A1A1A;
             color: #4ECDC4;
             padding: 1.5rem;
-            border-radius: 12px;
+            border-radius: 16px;
             overflow-x: auto;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-            border: 2px solid black;
+            font-size: 0.95rem;
+            border: 3px solid black;
         }
         .copy-btn {
             position: absolute;
-            top: 10px;
-            right: 10px;
+            top: 15px;
+            right: 15px;
             background: #4ECDC4;
             border: 2px solid black;
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 800;
             cursor: pointer;
             font-family: inherit;
+            transition: all 0.1s;
         }
+        .copy-btn:active { transform: scale(0.95); }
 
         footer {
-            margin: 6rem 0 4rem;
+            margin: 8rem 0 4rem;
             text-align: center;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             font-weight: 600;
-            opacity: 0.7;
+            opacity: 0.8;
         }
 
         .stats-badge {
             background: black;
             color: white;
-            padding: 0.5rem 1.5rem;
+            padding: 0.6rem 2rem;
             border-radius: 100px;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            font-weight: 700;
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
+            gap: 0.75rem;
+            font-weight: 800;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
         }
 
         #canvas {
@@ -253,15 +263,16 @@
 
         .toast {
             position: fixed;
-            bottom: 20px;
+            bottom: 30px;
             background: black;
             color: white;
-            padding: 1rem 2rem;
+            padding: 1.2rem 2.5rem;
             border-radius: 100px;
-            font-weight: 700;
-            transform: translateY(100px);
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 800;
+            transform: translateY(120px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             z-index: 100;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.2);
         }
         .toast.show { transform: translateY(0); }
     </style>
@@ -273,13 +284,13 @@
     <header>
         <div class="mascot" id="mascot" title="Click me for a surprise!"></div>
         <h1>Weightless 🪶</h1>
-        <p class="subtitle">Organic audio feedback. Zero assets. Infinite soul.</p>
+        <p class="subtitle">High-fidelity procedural audio. 0kb assets. 100% Soul.</p>
     </header>
 
     <div class="controls">
-        <button class="theme-btn active" data-theme="ziplist" style="--theme-color: var(--primary)">Ziplist Lush</button>
-        <button class="theme-btn" data-theme="stargram" style="--theme-color: var(--secondary)">Star Sparkle</button>
-        <button class="theme-btn" data-theme="midnight" style="--theme-color: var(--accent)">Midnight Mono</button>
+        <button class="theme-btn active" data-theme="cloud" style="--theme-color: var(--primary)">Cloud Bloom</button>
+        <button class="theme-btn" data-theme="prism" style="--theme-color: var(--secondary)">Prism Spark</button>
+        <button class="theme-btn" data-theme="void" style="--theme-color: var(--accent)">Void Knock</button>
     </div>
 
     <main class="grid">
@@ -293,10 +304,10 @@
         </button>
         <button class="sound-trigger accent" id="btn-melody">
             <span>Sequence</span>
-            <span class="btn-label">Melody</span>
+            <span class="btn-label">Harmonic</span>
         </button>
         <button class="sound-trigger mono" id="btn-error">
-            <span>Knock</span>
+            <span>Warn</span>
             <span class="btn-label">Error</span>
         </button>
     </main>
@@ -309,7 +320,7 @@
 
     <section class="card">
         <h2>Implement</h2>
-        <p>Drop the <code>Weightless.js</code> file into your repo and you're done. No assets to host, no latency to manage.</p>
+        <p>Drop <code>Weightless.js</code> into your repo. No assets to host, zero latency, infinite variation.</p>
         
         <div class="code-wrap">
             <button class="copy-btn" id="copy-btn">Copy</button>
@@ -318,15 +329,15 @@
 const sounds = new Weightless();
 
 // Trigger organic feedback
-sounds.select(); // Tap
-sounds.success(); // Bloom
-sounds.error(); // Knock</code></pre>
+sounds.select(); // Soft Tap
+sounds.success(); // Lush Bloom
+sounds.error(); // Harmonic Warning</code></pre>
         </div>
     </section>
 
     <footer>
         <p>Built by pibulus — Part of the SoftStack Ecosystem.</p>
-        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.5;">"The internet is too quiet."</p>
+        <p style="margin-top: 1rem; font-size: 1rem; opacity: 0.6; font-style: italic;">"The internet is too quiet."</p>
     </footer>
 
     <script type="module">
@@ -337,9 +348,9 @@ sounds.error(); // Knock</code></pre>
 
         // Theme Data
         const themes = {
-            ziplist: { primary: '#FFB6C1', secondary: '#4ECDC4', accent: '#FFD700' },
-            stargram: { primary: '#DDA0DD', secondary: '#87CEEB', accent: '#39FF14' },
-            midnight: { primary: '#FF6B6B', secondary: '#7F7053', accent: '#C0C0A0' }
+            cloud: { primary: '#FFB6C1', secondary: '#4ECDC4', accent: '#FFD700' },
+            prism: { primary: '#DDA0DD', secondary: '#87CEEB', accent: '#39FF14' },
+            void: { primary: '#FF6B6B', secondary: '#7F7053', accent: '#C0C0A0' }
         };
 
         // UI Helpers
@@ -373,14 +384,15 @@ sounds.error(); // Knock</code></pre>
         document.getElementById('btn-error').onclick = () => trigger('error');
         document.getElementById('mascot').onclick = () => {
             trigger('melody');
-            document.getElementById('mascot').style.transform = 'scale(1.3) rotate(20deg)';
-            setTimeout(() => document.getElementById('mascot').style.transform = '', 300);
+            const mascot = document.getElementById('mascot');
+            mascot.style.transform = 'scale(1.4) rotate(25deg)';
+            setTimeout(() => mascot.style.transform = '', 300);
         };
 
-        // Hover Sounds (Subtle)
+        // Hover Sounds (Subtle "Optical" feedback)
         document.querySelectorAll('button').forEach(btn => {
             btn.onmouseenter = () => {
-                sounds.play('select', { gain: 0.005, frequency: 800 });
+                sounds.play('select', { gain: 0.003, frequency: 950 });
             };
         });
 
@@ -395,7 +407,7 @@ sounds.error(); // Knock</code></pre>
                 document.documentElement.style.setProperty('--primary', colors.primary);
                 document.documentElement.style.setProperty('--secondary', colors.secondary);
                 document.documentElement.style.setProperty('--accent', colors.accent);
-                document.documentElement.style.setProperty('--theme-color', colors[btn.classList.contains('primary') ? 'primary' : (btn.classList.contains('secondary') ? 'secondary' : 'accent')]);
+                document.documentElement.style.setProperty('--theme-color', colors.primary);
                 
                 sounds.success({force: true});
                 spawn();
@@ -427,7 +439,7 @@ sounds.error(); // Knock</code></pre>
                 this.y = Math.random() * canvas.height;
                 this.vx = (Math.random() - 0.5) * 0.3;
                 this.vy = (Math.random() - 0.5) * 0.3;
-                this.size = Math.random() * 4 + 1;
+                this.size = Math.random() * 5 + 1;
                 this.alpha = Math.random() * 0.2;
                 this.color = '#000000';
             }
@@ -435,7 +447,7 @@ sounds.error(); // Knock</code></pre>
                 this.x += this.vx; this.y += this.vy;
                 if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
                 if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
-                this.vx *= 0.98; this.vy *= 0.98;
+                this.vx *= 0.985; this.vy *= 0.985;
             }
             draw() {
                 ctx.fillStyle = this.color;
@@ -445,22 +457,25 @@ sounds.error(); // Knock</code></pre>
             }
         }
 
-        for(let i=0; i<60; i++) particles.push(new Particle());
+        for(let i=0; i<70; i++) particles.push(new Particle());
 
         function spawnParticles() {
             particles.forEach(p => {
                 const angle = Math.random() * Math.PI * 2;
-                const force = Math.random() * 6;
+                const force = 2 + Math.random() * 6;
                 p.vx += Math.cos(angle) * force;
                 p.vy += Math.sin(angle) * force;
-                p.alpha = 0.6;
-                setTimeout(() => p.alpha = Math.random() * 0.2, 600);
+                p.alpha = 0.5;
+                setTimeout(() => p.alpha = Math.random() * 0.2, 700);
             });
         }
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => { p.update(); p.draw(); });
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
             requestAnimationFrame(animate);
         }
         animate();
