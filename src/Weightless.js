@@ -9,6 +9,10 @@
 const MASTER_LEVEL = 0.65;
 const MIN_GAIN = 0.0001;
 
+// Props the magic Proxy must never treat as cue names.
+// Without this, `await sounds` calls the fake .then() and hangs forever.
+const RESERVED_PROPS = new Set(["then", "catch", "finally", "toJSON"]);
+
 // Utility: Convert cents to frequency ratio
 const centsToRatio = (cents) => Math.pow(2, cents / 1200);
 
@@ -80,6 +84,41 @@ export const WEIGHTLESS_CUES = {
       ],
     ],
   },
+  hover: {
+    cooldownMs: 60,
+    detuneCents: 4,
+    variants: [[{ frequency: 950, duration: 0.03, gain: 0.004, voice: "sparkle" }]],
+  },
+  toggleOn: {
+    cooldownMs: 80,
+    detuneCents: 5,
+    variants: [
+      [
+        { frequency: 440, duration: 0.045, gain: 0.022, voice: "tap" },
+        { frequency: 587.33, offset: 0.05, duration: 0.06, gain: 0.02, voice: "bloom" },
+      ],
+    ],
+  },
+  toggleOff: {
+    cooldownMs: 80,
+    detuneCents: 5,
+    variants: [
+      [
+        { frequency: 587.33, duration: 0.045, gain: 0.022, voice: "tap" },
+        { frequency: 392.0, offset: 0.05, duration: 0.06, gain: 0.018, voice: "knock" },
+      ],
+    ],
+  },
+  notify: {
+    cooldownMs: 300,
+    detuneCents: 6,
+    variants: [
+      [
+        { frequency: 880, duration: 0.08, gain: 0.022, voice: "sparkle" },
+        { frequency: 1174.66, offset: 0.09, duration: 0.12, gain: 0.018, voice: "bloom" },
+      ],
+    ],
+  },
 };
 
 export class Weightless {
@@ -89,6 +128,10 @@ export class Weightless {
     this.enabled = options.enabled ?? true;
     this.volume = options.volume ?? 0.8;
     this.randomness = options.randomness ?? 1.0;
+    this.masterLevel = options.masterLevel ?? MASTER_LEVEL;
+    this.panWidth = options.panWidth ?? 0.15;
+    this.humanize = (options.humanizeMs ?? 5) / 1000;
+    this.compressor = options.compressor ?? true;
     this.cues = { ...WEIGHTLESS_CUES, ...options.cues };
     this.voices = { ...WEIGHTLESS_VOICES, ...options.voices };
     this.scale = options.scale || [
@@ -99,7 +142,7 @@ export class Weightless {
     return new Proxy(this, {
       get: (target, prop) => {
         if (prop in target) return target[prop];
-        if (typeof prop === "string") {
+        if (typeof prop === "string" && !RESERVED_PROPS.has(prop)) {
           return (opts) => target.play(prop, opts);
         }
         return undefined;
@@ -113,6 +156,7 @@ export class Weightless {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return null;
       this.context = new AudioContext();
+      this.masterGain = null; // old chain belongs to a dead context
     }
     if (this.context.state === "suspended") {
       await this.context.resume();
@@ -122,30 +166,35 @@ export class Weightless {
 
   ensureMasterChain(context) {
     if (this.masterGain && this.context === context) {
-      this.masterGain.gain.setTargetAtTime(MASTER_LEVEL * this.volume, context.currentTime, 0.01);
+      this.masterGain.gain.setTargetAtTime(this.masterLevel * this.volume, context.currentTime, 0.01);
       return this.masterGain;
     }
 
     const masterGain = context.createGain();
-    masterGain.gain.value = MASTER_LEVEL * this.volume;
+    masterGain.gain.value = this.masterLevel * this.volume;
 
-    const compressor = context.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-20, context.currentTime);
-    compressor.knee.setValueAtTime(18, context.currentTime);
-    compressor.ratio.setValueAtTime(4, context.currentTime);
-    compressor.attack.setValueAtTime(0.003, context.currentTime);
-    compressor.release.setValueAtTime(0.08, context.currentTime);
+    if (this.compressor) {
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-20, context.currentTime);
+      compressor.knee.setValueAtTime(18, context.currentTime);
+      compressor.ratio.setValueAtTime(4, context.currentTime);
+      compressor.attack.setValueAtTime(0.003, context.currentTime);
+      compressor.release.setValueAtTime(0.08, context.currentTime);
 
-    masterGain.connect(compressor);
-    compressor.connect(context.destination);
+      masterGain.connect(compressor);
+      compressor.connect(context.destination);
+    } else {
+      masterGain.connect(context.destination);
+    }
 
     this.masterGain = masterGain;
     this.context = context;
     return masterGain;
   }
 
-  randomBetween(min, max) {
-    return min + Math.random() * (max - min) * this.randomness;
+  // Centered humanization: randomness 0 = exactly `center`, 1 = full ±spread
+  jitter(center, spread) {
+    return center + (Math.random() - 0.5) * 2 * spread * this.randomness;
   }
 
   play(cueName, options = {}) {
@@ -178,13 +227,13 @@ export class Weightless {
 
   scheduleTone(context, cue, note, masterNode, options = {}) {
     const voice = this.voices[note.voice] || this.voices.tap;
-    const delay = (note.offset || 0) + (options.delay || 0) + this.randomBetween(-0.005, 0.005);
-    const startAt = context.currentTime + delay;
+    const delay = (note.offset || 0) + (options.delay || 0) + this.jitter(0, this.humanize);
+    const startAt = Math.max(context.currentTime, context.currentTime + delay);
     const duration = note.duration || 0.05;
-    
-    const detuneRatio = centsToRatio(this.randomBetween(-(cue.detuneCents || 0), (cue.detuneCents || 0)));
-    const frequency = (options.frequency || note.frequency || 440) * detuneRatio;
-    const gainValue = (options.gain || note.gain || 0.02) * this.randomBetween(0.9, 1.1);
+
+    const detuneRatio = centsToRatio(this.jitter(0, cue.detuneCents || 0));
+    const frequency = (options.frequency ?? note.frequency ?? 440) * detuneRatio;
+    const gainValue = Math.max(MIN_GAIN, (options.gain ?? note.gain ?? 0.02) * this.jitter(1, 0.1));
 
     const noteGain = context.createGain();
     const panner = context.createStereoPanner ? context.createStereoPanner() : null;
@@ -195,13 +244,13 @@ export class Weightless {
       const filter = context.createBiquadFilter();
       filter.type = "lowpass";
       filter.frequency.setValueAtTime(voice.lowpass, startAt);
-      filter.Q.setValueAtTime(0.7, startAt);
+      filter.Q.setValueAtTime(voice.q ?? 0.7, startAt);
       lastNode.connect(filter);
       lastNode = filter;
     }
 
     if (panner) {
-      panner.pan.value = this.randomBetween(-0.15, 0.15);
+      panner.pan.value = this.jitter(0, this.panWidth);
       lastNode.connect(panner);
       lastNode = panner;
     }
@@ -250,16 +299,27 @@ export class Weightless {
   }
 
   /**
-   * Sequence a melody
+   * Sequence a melody (frequencies in Hz, or {frequency, gain} objects)
    */
-  async sequence(notes, interval = 0.15) {
+  async sequence(notes, interval = 0.15, cueName = "select") {
     const context = await this.getContext();
     if (!context) return;
-    
+
     notes.forEach((note, i) => {
-      const freq = typeof note === 'number' ? note : note.frequency;
-      this.play('select', { frequency: freq, delay: i * interval, force: true });
+      const freq = typeof note === "number" ? note : note.frequency;
+      this.play(cueName, { frequency: freq, gain: note.gain, delay: i * interval, force: true });
     });
+  }
+
+  /**
+   * Play a coherent arpeggio: one random root, then scale degrees relative to it.
+   * phrase([0, 2, 4, 7]) always sounds musical — unlike stacking random notes.
+   */
+  phrase(degrees = [0, 2, 4, 7], interval = 0.12, cueName = "select") {
+    const len = this.scale.length;
+    const root = Math.floor(Math.random() * len);
+    const notes = degrees.map((d) => this.scale[(((root + d) % len) + len) % len]);
+    return this.sequence(notes, interval, cueName);
   }
 
   setEnabled(enabled) {

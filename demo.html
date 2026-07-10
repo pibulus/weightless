@@ -11,8 +11,16 @@
     <meta property="og:title" content="Weightless 🪶 Procedural Audio Engine">
     <meta property="og:description" content="The gold standard for organic UI sound feedback. Zero files, infinite soul.">
     <meta property="og:type" content="website">
+    <!-- Scrapers only — the page itself still loads 0kb of assets 🪶
+         Swap to an absolute URL (https://yourdomain/og-image.jpg) on deploy -->
+    <meta property="og:image" content="og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    
+    <meta name="twitter:image" content="og-image.jpg">
+    <!-- Favicon: the mascot himself (solid wings for 16px legibility) — still 0kb -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'><path d='M 108 46 C 86 20, 40 18, 18 38 A 20 20 0 0 0 40 66 A 17 17 0 0 0 66 86 A 16 16 0 0 0 96 92 Z'/><path d='M 108 46 C 86 20, 40 18, 18 38 A 20 20 0 0 0 40 66 A 17 17 0 0 0 66 86 A 16 16 0 0 0 96 92 Z' transform='translate(260 0) scale(-1 1)'/><circle cx='130' cy='76' r='36' fill='white' stroke='black' stroke-width='10'/><circle cx='118' cy='74' r='8'/><circle cx='142' cy='74' r='8'/></svg>">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
@@ -56,29 +64,35 @@
         }
 
         .mascot {
-            width: 100px;
-            height: 100px;
-            background: white;
-            border: 4px solid black;
-            border-radius: 32px;
-            margin: 0 auto 2rem;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 6px 6px 0px black;
+            width: 220px;
+            margin: 0 auto 1.5rem;
             animation: float 4s ease-in-out infinite;
             cursor: pointer;
             transition: transform 0.2s;
+            filter: drop-shadow(5px 5px 0px black);
         }
         .mascot:hover { transform: scale(1.1) rotate(5deg); }
-        .mascot::before, .mascot::after {
-            content: '';
-            width: 12px;
-            height: 12px;
-            background: black;
-            border-radius: 50%;
-            margin: 0 10px;
+        .mascot svg { display: block; width: 100%; height: auto; }
+        .mascot .wing {
+            transform-box: fill-box;
+            animation: flap 4s ease-in-out infinite;
+        }
+        .mascot .wing.left { transform-origin: 100% 50%; }
+        .mascot .wing.right { transform-origin: 0% 50%; }
+        .mascot .wing.right { animation-name: flap-r; }
+        .mascot .eye {
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform 0.075s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        @keyframes flap {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-7deg); }
+        }
+        @keyframes flap-r {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(7deg); }
         }
 
         @keyframes float {
@@ -237,6 +251,14 @@
             opacity: 0.8;
         }
 
+        .hint {
+            margin: -3rem 0 4rem;
+            font-size: 1rem;
+            font-weight: 600;
+            opacity: 0.55;
+            text-align: center;
+        }
+
         .stats-badge {
             background: black;
             color: white;
@@ -275,6 +297,11 @@
             box-shadow: 0px 10px 30px rgba(0,0,0,0.2);
         }
         .toast.show { transform: translateY(0); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mascot { animation: none; }
+            #canvas { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -282,7 +309,21 @@
     <div id="toast" class="toast">Copied to clipboard! 📋</div>
 
     <header>
-        <div class="mascot" id="mascot" title="Click me for a surprise!"></div>
+        <div class="mascot" id="mascot" title="Click me for a surprise!">
+            <svg viewBox="0 0 260 150" aria-label="Weightless mascot: a round face with wings">
+                <g stroke="#000" stroke-width="7" fill="#fff" stroke-linejoin="round" stroke-linecap="round">
+                    <g class="wing left">
+                        <path d="M 108 46 C 86 20, 40 18, 18 38 A 20 20 0 0 0 40 66 A 17 17 0 0 0 66 86 A 16 16 0 0 0 96 92 Z"/>
+                    </g>
+                    <g class="wing right">
+                        <path d="M 108 46 C 86 20, 40 18, 18 38 A 20 20 0 0 0 40 66 A 17 17 0 0 0 66 86 A 16 16 0 0 0 96 92 Z" transform="translate(260 0) scale(-1 1)"/>
+                    </g>
+                    <circle cx="130" cy="76" r="36"/>
+                    <circle id="eye-l" class="eye" cx="118" cy="74" r="6" fill="#000" stroke="none"/>
+                    <circle id="eye-r" class="eye" cx="142" cy="74" r="6" fill="#000" stroke="none"/>
+                </g>
+            </svg>
+        </div>
         <h1>Weightless 🪶</h1>
         <p class="subtitle">High-fidelity procedural audio. 0kb assets. 100% Soul.</p>
     </header>
@@ -310,10 +351,20 @@
             <span>Warn</span>
             <span class="btn-label">Error</span>
         </button>
+        <button class="sound-trigger secondary" id="btn-toggle">
+            <span>Flip</span>
+            <span class="btn-label">Toggle</span>
+        </button>
+        <button class="sound-trigger primary" id="btn-notify">
+            <span>Ping</span>
+            <span class="btn-label">Notify</span>
+        </button>
     </main>
 
+    <p class="hint">🎹 psst — your home row is a piano. try <strong>a s d f g h j k l ;</strong></p>
+
     <div class="stats-badge">
-        <span>🪶 v1.0.0</span>
+        <span>🪶 v1.1.0</span>
         <span>|</span>
         <span>0.0kb Assets</span>
     </div>
@@ -341,16 +392,39 @@ sounds.error(); // Harmonic Warning</code></pre>
     </footer>
 
     <script type="module">
-        import { Weightless } from './src/Weightless.js';
-        
+        import { Weightless, WEIGHTLESS_VOICES } from './src/Weightless.js';
+
         const sounds = new Weightless();
         window.sounds = sounds;
 
-        // Theme Data
+        // Theme Data — each theme has its own COLORS and its own SOUND.
+        // Scales + voice overrides give each one a distinct sonic personality.
         const themes = {
-            cloud: { primary: '#FFB6C1', secondary: '#4ECDC4', accent: '#FFD700' },
-            prism: { primary: '#DDA0DD', secondary: '#87CEEB', accent: '#39FF14' },
-            void: { primary: '#FF6B6B', secondary: '#7F7053', accent: '#C0C0A0' }
+            cloud: {
+                colors: { primary: '#FFB6C1', secondary: '#4ECDC4', accent: '#FFD700' },
+                scale: [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51],
+                voices: {} // the warm defaults
+            },
+            prism: {
+                colors: { primary: '#DDA0DD', secondary: '#87CEEB', accent: '#39FF14' },
+                // Brighter register, open filters, glassy partials
+                scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00],
+                voices: {
+                    tap: { type: 'triangle', lowpass: 5200, attack: 0.003, partials: [{ ratio: 3.01, gain: 0.12, type: 'sine' }] },
+                    bloom: { type: 'triangle', lowpass: 6000, attack: 0.006, partials: [{ ratio: 2, gain: 0.18, type: 'sine' }] },
+                    sparkle: { type: 'sine', lowpass: 7000, attack: 0.002, partials: [{ ratio: 2.99, gain: 0.2, type: 'sine' }] }
+                }
+            },
+            void: {
+                colors: { primary: '#FF6B6B', secondary: '#7F7053', accent: '#C0C0A0' },
+                // Low minor pentatonic, dark filters, downward pitch bends
+                scale: [196.00, 220.00, 233.08, 293.66, 311.13, 392.00, 440.00, 466.16, 587.33, 622.25],
+                voices: {
+                    tap: { type: 'sine', lowpass: 900, attack: 0.008, bendCents: -80 },
+                    bloom: { type: 'sine', lowpass: 1100, attack: 0.012, bendCents: -40, partials: [{ ratio: 0.5, gain: 0.3, type: 'sine' }] },
+                    sparkle: { type: 'sine', lowpass: 1600, attack: 0.006, bendCents: -30 }
+                }
+            }
         };
 
         // UI Helpers
@@ -364,13 +438,8 @@ sounds.error(); // Harmonic Warning</code></pre>
         // Sound Interaction Logic
         const trigger = (cue) => {
             if (cue === 'melody') {
-                const melody = [
-                    sounds.getSparkleNote(0),
-                    sounds.getSparkleNote(2),
-                    sounds.getSparkleNote(4),
-                    sounds.getSparkleNote(7)
-                ];
-                sounds.sequence(melody, 0.12);
+                // One random root + scale degrees = always a coherent arpeggio
+                sounds.phrase([0, 2, 4, 7], 0.12);
             } else {
                 sounds[cue]({force:true});
             }
@@ -382,18 +451,45 @@ sounds.error(); // Harmonic Warning</code></pre>
         document.getElementById('btn-success').onclick = () => trigger('success');
         document.getElementById('btn-melody').onclick = () => trigger('melody');
         document.getElementById('btn-error').onclick = () => trigger('error');
+        document.getElementById('btn-notify').onclick = () => trigger('notify');
+
+        // Toggle alternates on/off — rising pair vs falling knock
+        let toggled = false;
+        document.getElementById('btn-toggle').onclick = () => {
+            toggled = !toggled;
+            trigger(toggled ? 'toggleOn' : 'toggleOff');
+            const label = document.querySelector('#btn-toggle span');
+            label.textContent = toggled ? 'Flip ●' : 'Flip ○';
+        };
         document.getElementById('mascot').onclick = () => {
             trigger('melody');
             const mascot = document.getElementById('mascot');
             mascot.style.transform = 'scale(1.4) rotate(25deg)';
             setTimeout(() => mascot.style.transform = '', 300);
+            // Satisfied double-blink after the song (house behavior from daysay)
+            setTimeout(() => {
+                setEyesOpen(false);
+                setTimeout(() => { setEyesOpen(true);
+                    setTimeout(() => { setEyesOpen(false);
+                        setTimeout(() => setEyesOpen(true), BLINK.SINGLE);
+                    }, BLINK.DOUBLE_PAUSE);
+                }, BLINK.SINGLE);
+            }, 600);
         };
 
         // Hover Sounds (Subtle "Optical" feedback)
         document.querySelectorAll('button').forEach(btn => {
-            btn.onmouseenter = () => {
-                sounds.play('select', { gain: 0.003, frequency: 950 });
-            };
+            btn.onmouseenter = () => sounds.hover();
+        });
+
+        // 🎹 Secret piano: home row plays the current theme's scale
+        const pianoKeys = 'asdfghjkl;';
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+            const i = pianoKeys.indexOf(e.key);
+            if (i === -1) return;
+            sounds.play('select', { frequency: sounds.scale[i], force: true });
+            spawn();
         });
 
         // Theme Switcher
@@ -402,13 +498,16 @@ sounds.error(); // Harmonic Warning</code></pre>
                 const theme = btn.dataset.theme;
                 document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                
-                const colors = themes[theme];
+
+                const { colors, scale, voices } = themes[theme];
                 document.documentElement.style.setProperty('--primary', colors.primary);
                 document.documentElement.style.setProperty('--secondary', colors.secondary);
                 document.documentElement.style.setProperty('--accent', colors.accent);
                 document.documentElement.style.setProperty('--theme-color', colors.primary);
-                
+
+                // Swap the sonic personality, then let it introduce itself
+                sounds.scale = scale;
+                sounds.voices = { ...WEIGHTLESS_VOICES, ...voices };
                 sounds.success({force: true});
                 spawn();
             };
@@ -420,6 +519,66 @@ sounds.error(); // Harmonic Warning</code></pre>
             showToast();
             sounds.play('select', { frequency: 1200 });
         };
+
+        // --- Mascot Eye System ---
+        // Vanilla port of the daysay/talktype mascot system (eyeTracking.js + blinkService.js)
+        // Same house constants: EYE_CONFIG + BLINK_CONFIG from animationConfig.js
+        const EYE = { CLOSED_SCALE: 0.05, X_MULT: 6, Y_MULT: 3, DIVISOR: 3, SMOOTHING: 0.45 };
+        const BLINK = { MIN_GAP: 4000, MAX_GAP: 9000, SINGLE: 180, DOUBLE_PAUSE: 80, DOUBLE_CHANCE: 0.25, TRIP_CHANCE: 0.02 };
+
+        const eyes = [document.getElementById('eye-l'), document.getElementById('eye-r')];
+        const mascotEl = document.getElementById('mascot');
+        let eyeX = 0, eyeY = 0, eyesClosed = false, eyeRaf = null, lastMouse = null;
+        let mascotRect = mascotEl.getBoundingClientRect();
+        window.addEventListener('resize', () => mascotRect = mascotEl.getBoundingClientRect(), { passive: true });
+
+        const applyEyes = (scales = [1, 1]) => {
+            eyes.forEach((eye, i) => {
+                const s = eyesClosed ? EYE.CLOSED_SCALE : scales[i];
+                eye.style.transform = `translate(${eyeX * EYE.X_MULT}px, ${eyeY * EYE.Y_MULT}px) scaleY(${s})`;
+            });
+        };
+
+        // Cursor tracking: normalized ±1 from mascot center, smoothed, RAF-throttled
+        document.addEventListener('mousemove', (e) => {
+            lastMouse = e;
+            if (eyeRaf) return;
+            eyeRaf = requestAnimationFrame(() => {
+                eyeRaf = null;
+                if (eyesClosed) return;
+                const cx = mascotRect.left + mascotRect.width / 2;
+                const cy = mascotRect.top + mascotRect.height / 2;
+                const tx = Math.max(-1, Math.min(1, (lastMouse.clientX - cx) / (innerWidth / EYE.DIVISOR)));
+                const ty = Math.max(-1, Math.min(1, (lastMouse.clientY - cy) / (innerHeight / EYE.DIVISOR)));
+                eyeX += (tx - eyeX) * EYE.SMOOTHING;
+                eyeY += (ty - eyeY) * EYE.SMOOTHING;
+                applyEyes();
+            });
+        }, { passive: true });
+
+        // Ambient blinking: random gaps, 25% double, 2% asymmetric "tripping balls"
+        const setEyesOpen = (open) => { eyesClosed = !open; applyEyes(); };
+        const scheduleBlink = () => {
+            const gap = BLINK.MIN_GAP + Math.random() * (BLINK.MAX_GAP - BLINK.MIN_GAP);
+            setTimeout(() => {
+                const roll = Math.random();
+                if (roll < BLINK.TRIP_CHANCE) {
+                    applyEyes([0.3 + Math.random() * 0.7, 0.3 + Math.random() * 0.7]);
+                    setTimeout(() => { applyEyes(); scheduleBlink(); }, 300);
+                } else if (roll < BLINK.TRIP_CHANCE + BLINK.DOUBLE_CHANCE) {
+                    setEyesOpen(false);
+                    setTimeout(() => { setEyesOpen(true);
+                        setTimeout(() => { setEyesOpen(false);
+                            setTimeout(() => { setEyesOpen(true); scheduleBlink(); }, BLINK.SINGLE);
+                        }, BLINK.DOUBLE_PAUSE);
+                    }, BLINK.SINGLE);
+                } else {
+                    setEyesOpen(false);
+                    setTimeout(() => { setEyesOpen(true); scheduleBlink(); }, BLINK.SINGLE);
+                }
+            }, gap);
+        };
+        scheduleBlink();
 
         // --- Reactive Canvas Particle System ---
         const canvas = document.getElementById('canvas');
