@@ -127,6 +127,20 @@ export class Weightless {
     this.masterGain = null;
     this.enabled = options.enabled ?? true;
     this.volume = options.volume ?? 0.8;
+    this.sharedState = options.sharedState ?? true;
+
+    // Shared SoftStack sound state: siblings like @softstack/juicy-sounds
+    // write the same 'softstack:sound' key — one mute choice rules them all.
+    if (this.sharedState) {
+      try {
+        const stored = JSON.parse(localStorage.getItem("softstack:sound"));
+        if (stored && typeof stored === "object") {
+          if (typeof stored.enabled === "boolean") this.enabled = stored.enabled;
+          if (typeof stored.volume === "number") this.volume = stored.volume;
+        }
+      } catch (e) { /* SSR / privacy mode / bad JSON — use defaults */ }
+    }
+
     this.randomness = options.randomness ?? 1.0;
     this.masterLevel = options.masterLevel ?? MASTER_LEVEL;
     this.panWidth = options.panWidth ?? 0.15;
@@ -327,13 +341,22 @@ export class Weightless {
     if (!enabled && this.context) {
       this.context.suspend().catch(() => {});
     }
+    this._saveSharedState();
   }
 
   setVolume(v) {
     this.volume = Math.max(0, Math.min(1, v));
     if (this.masterGain && this.context) {
-      this.masterGain.gain.setTargetAtTime(MASTER_LEVEL * this.volume, this.context.currentTime, 0.01);
+      this.masterGain.gain.setTargetAtTime(this.masterLevel * this.volume, this.context.currentTime, 0.01);
     }
+    this._saveSharedState();
+  }
+
+  _saveSharedState() {
+    if (!this.sharedState) return;
+    try {
+      localStorage.setItem("softstack:sound", JSON.stringify({ enabled: this.enabled, volume: this.volume }));
+    } catch (e) { /* SSR / privacy mode — no persistence */ }
   }
 
   panic() {

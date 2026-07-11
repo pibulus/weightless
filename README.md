@@ -105,6 +105,7 @@ Every knob is tweakable at construction (or live, on the instance):
 | `scale` | G maj pentatonic | Frequencies used by `phrase()` / `getSparkleNote()` |
 | `voices` | built-ins | Timbres — merged over the defaults |
 | `cues` | built-ins | Gestures — merged over the defaults |
+| `sharedState` | `true` | Respect + persist the shared `softstack:sound` localStorage preference |
 
 ## 🎹 Melodies
 
@@ -125,6 +126,14 @@ Open `demo.html` for the full experience:
 - **Three sound themes** — Cloud Bloom, Prism Spark, Void Knock — each with its own scale and voice character, not just colors.
 - **🎹 Secret piano** — the home row (`a s d f g h j k l ;`) plays the active theme's scale.
 - **The mascot** — a little winged fella who tracks your cursor and blinks naturally, running a vanilla port of the SoftStack mascot eye system (eye tracking + ambient blinks, house constants and all). Click him — he sings.
+
+## 👨‍👩‍👧 The SoftStack Sound Family
+
+Weightless is the **spirit**: pure synthesis, 0kb, infinite variation — for abstract UI feedback.
+
+Need the **flesh**? Real-world textures can't be synthesized. For mechanical keyboard sounds on your inputs, grab the sibling library [🍊 juicy-sounds](https://github.com/pibulus/juicy-sounds) — real Cherry MX recordings, `attach('input')`, done.
+
+They stack beautifully in one app (juicy for keystrokes, weightless for everything else) and share one mute/volume preference via the `softstack:sound` localStorage key — the user silences one, both go quiet.
 
 ## 📋 License
 
