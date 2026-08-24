@@ -102,7 +102,7 @@ Every knob is tweakable at construction (or live, on the instance):
 | `panWidth` | `0.15` | Stereo spread of the random pan, 0–1 |
 | `humanizeMs` | `5` | Max timing slop per note, in ms |
 | `compressor` | `true` | Master bus dynamics compression (the "glue") |
-| `scale` | G maj pentatonic | Frequencies used by `phrase()` / `getSparkleNote()` |
+| `scale` | G maj pentatonic | Frequencies used by `phrase()` / `getSparkleNote()` / `noteAt()` |
 | `voices` | built-ins | Timbres — merged over the defaults |
 | `cues` | built-ins | Gestures — merged over the defaults |
 | `sharedState` | `true` | Respect + persist the shared `softstack:sound` localStorage preference |
@@ -116,6 +116,34 @@ sounds.phrase([0, 2, 4, 7], 0.12);
 // Or sequence explicit frequencies with any cue's character
 sounds.sequence([440, 554.37, 659.25], 0.15, 'select');
 ```
+
+## 🌈 Gradient sound — pitch that follows position
+
+A list of cards tinted along a colour gradient wants a pitch that climbs the
+same way. `noteAt()` gives you the note for a **position** instead of a random
+one, so the same index drives both:
+
+```javascript
+// Card i is tinted colours[i] — so voice it with note i.
+// Hover the third card, hear the third note.
+<li style="background: {colours[i % colours.length]}"
+    on:mouseenter={() => sounds.playAt('hover', i, { total: items.length })}>
+```
+
+Two behaviours, picked by whether you know the run length:
+
+| Call | Behaviour |
+|---|---|
+| `noteAt(i)` | one scale step per item, wrapping past the top |
+| `noteAt(i, { total: n })` | spread `n` items across the whole scale, so a 3-item run and a 30-item run both sweep the same range |
+| `noteAt(i, { offset: 2 })` | shift the whole run up or down the scale |
+| `playAt(cue, i, opts)` | `noteAt` + `play` in one call |
+
+The contract is deliberately dumb: **same index, same total, on both the colour
+and the sound.** Nothing is shared but the number, so any palette works and the
+association can never drift out of sync.
+
+Run `node test-noteAt.mjs` to check the mapping still holds.
 
 Runtime controls: `setVolume(0–1)`, `setEnabled(bool)` (suspends the context), and `panic()` (tears the context down entirely — it rebuilds on the next play).
 

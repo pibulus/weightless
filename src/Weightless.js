@@ -313,6 +313,54 @@ export class Weightless {
   }
 
   /**
+   * The note for a POSITION rather than a random one.
+   *
+   * This is the audio half of a visual gradient. A list whose cards are
+   * tinted `colours[i]` can be voiced `noteAt(i)`, and the pitch climbs in
+   * step with the colour because both read the same index. That pairing is
+   * the whole point — hover the third card, hear the third note.
+   *
+   * Two behaviours, picked by whether you know the run length:
+   *   noteAt(i)             → one scale step per item, wrapping past the top
+   *   noteAt(i, {total: n}) → spread n items across the whole scale, so a
+   *                           3-item run and a 30-item run both sweep the
+   *                           same range end to end
+   *
+   * @param {number} index - 0-based position in the run
+   * @param {Object} [opts]
+   * @param {number} [opts.total] - run length; enables spread mode
+   * @param {number} [opts.offset=0] - shift the whole run up/down the scale
+   * @returns {number|null} frequency in Hz
+   */
+  noteAt(index, { total, offset = 0 } = {}) {
+    const len = this.scale.length;
+    if (!len || !Number.isFinite(index)) return null;
+
+    const degree =
+      Number.isFinite(total) && total > 1
+        ? Math.round((Math.min(Math.max(index, 0), total - 1) / (total - 1)) * (len - 1))
+        : Math.floor(index);
+
+    return this.scale[(((degree + offset) % len) + len) % len];
+  }
+
+  /**
+   * Play a cue at a position's pitch. The one-liner for gradient hovers:
+   *
+   *   on:mouseenter={() => sounds.playAt('hover', i, { total: items.length })}
+   *
+   * @param {string} cueName
+   * @param {number} index
+   * @param {Object} [opts] - noteAt options plus anything play() accepts
+   */
+  playAt(cueName, index, opts = {}) {
+    const { total, offset, ...playOpts } = opts;
+    const frequency = this.noteAt(index, { total, offset });
+    if (frequency === null) return;
+    return this.play(cueName, { ...playOpts, frequency });
+  }
+
+  /**
    * Sequence a melody (frequencies in Hz, or {frequency, gain} objects)
    */
   async sequence(notes, interval = 0.15, cueName = "select") {
